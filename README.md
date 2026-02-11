@@ -1,70 +1,104 @@
-# Getting Started with Create React App
+# User Management CRUD App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Simple React app for managing users (create, read, update, delete). I built this with a config-driven approach so adding new form fields is super easy — just add one object to an array and you're done.
 
-## Available Scripts
+## Tech I Used
 
-In the project directory, you can run:
+- **React 19** — frontend
+- **Material UI** — for the UI components
+- **json-server** — fake REST API since no real backend was provided
+- **react-toastify** — for showing success/error messages
+- **uuid** — to generate unique user IDs
 
-### `npm start`
+## How to Run
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Make sure you have Node.js installed (v16+).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+# install everything
+npm install
 
-### `npm test`
+# run both the mock api and react app together
+npm run dev
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+This starts json-server on port 3001 and React on port 3000. Open http://localhost:3000 in your browser.
 
-### `npm run build`
+If you want to run them separately for some reason:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+# in one terminal
+npm run server
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# in another
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Project Structure
 
-### `npm run eject`
+```
+src/
+  config/
+    fieldConfig.js    <-- this is where you define form fields
+    apiConfig.js      <-- api base url
+  components/
+    DynamicField.js   <-- renders a single field from config
+    UserForm.js       <-- the create/edit form
+    UserTable.js      <-- displays all users
+    ConfirmDialog.js  <-- popup before deleting
+    Loader.js         <-- skeleton loading state
+  services/
+    userService.js    <-- all the fetch/create/update/delete calls
+  utils/
+    validate.js       <-- form validation logic
+  App.js              <-- main app, ties everything together
+db.json               <-- mock database for json-server
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## How to Add a New Field
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+This was the main design goal — making it easy to extend. Say you want to add "Date of Birth":
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**1.** Open `src/config/fieldConfig.js` and add this to the array:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```js
+{
+  name: "dob",
+  label: "Date of Birth",
+  type: "date",
+  required: false,
+  gridSize: 6,
+  validate: (val) => "",
+},
+```
 
-## Learn More
+**2.** Optionally add `"dob": "1995-06-15"` to existing records in `db.json`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+That's literally it. The form picks it up, the table shows a new column, validation works. No need to touch any component files.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Design Decisions
 
-### Code Splitting
+- **Config-driven forms**: I went with a single `fieldConfig` array that defines every field's name, type, label, validation, etc. The form and table both loop over this array, so they stay in sync automatically.
+- **json-server**: Since there was no API provided, I used json-server which gives you a full REST API from a JSON file. Easy to swap out later.
+- **Validation approach**: Errors only show after the user hits submit for the first time, then it validates live as they type. This way you don't get annoying red errors while someone is still filling things out.
+- **Dark mode**: Added a toggle because why not. Small touch but makes it feel more polished.
+- **uuid for IDs**: Used uuid instead of auto-increment numbers since that's more realistic for a real app.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Scripts
 
-### Analyzing the Bundle Size
+- `npm run dev` — starts everything (react + json-server)
+- `npm start` — just the react app
+- `npm run server` — just the mock api
+- `npm run build` — production build
+- `npm test` — run tests
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## Deployment Notes
 
-### Making a Progressive Web App
+For deploying to Vercel or Netlify, you'd need to either:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- Host json-server somewhere separately (like Render or Railway)
+- Or replace it with a real backend and set `REACT_APP_API_URL` in your env
 
-### Advanced Configuration
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Made by Rohan Arora for the DSV React task.
